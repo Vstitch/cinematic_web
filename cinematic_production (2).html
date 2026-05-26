@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinematic Production | Eclipse Studios</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      height: 600vh;
+      background-color: black;
+      color: white;
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    ::selection {
+      background-color: #ca8a04;
+      color: white;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="selection:bg-yellow-600 selection:text-white hide-scrollbar">
+
+  <!-- Sticky Cinematic Background -->
+  <div class="fixed top-0 left-0 w-full h-screen overflow-hidden z-0 bg-black">
+    <!-- Replace the src below with your actual video URL -->
+    <video
+      id="bg-video"
+      src="https://bbxhdxdgharlyyioeblm.supabase.co/storage/v1/object/public/aitest/with_the_storyboard_from_the_a.mp4"
+      class="w-full h-full object-cover transition-opacity duration-1000 opacity-0"
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+    
+    <!-- Cinematic Overlays (Vignette & Grain) -->
+    <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black/80 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/60 pointer-events-none"></div>
+    <div 
+      class="absolute inset-0 pointer-events-none opacity-[0.04] mix-blend-overlay"
+      style="background-image: url(&quot;data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E&quot;)"
+    ></div>
+    
+    <!-- Cinemascope Letterboxing -->
+    <div class="absolute top-0 w-full h-[8vh] bg-black pointer-events-none z-50"></div>
+    <div class="absolute bottom-0 w-full h-[8vh] bg-black pointer-events-none z-50"></div>
+  </div>
+
+  <!-- Global UI Overlay -->
+  <div class="fixed inset-0 z-50 pointer-events-none flex flex-col justify-between">
+    
+    <!-- Header -->
+    <header class="flex justify-between items-center px-8 md:px-16 pt-[10vh] pb-4 pointer-events-auto">
+      <div class="flex items-center gap-2 group cursor-pointer">
+        <div class="w-8 h-8 rounded-full border border-yellow-600 flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-yellow-600 transform scale-0 group-hover:scale-100 transition-transform duration-300 rounded-full"></div>
+          <span class="relative z-10 text-xs font-bold font-serif group-hover:text-black transition-colors">E</span>
+        </div>
+        <span class="font-serif tracking-[0.3em] text-sm hidden md:block">ECLIPSE</span>
+      </div>
+      
+      <div class="flex items-center gap-8">
+        <button id="mute-btn" class="text-gray-400 hover:text-white transition-colors">
+          <!-- VolumeX Icon -->
+          <svg id="icon-muted" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="block"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          <!-- Volume2 Icon -->
+          <svg id="icon-unmuted" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        </button>
+        <button class="flex items-center gap-2 text-sm tracking-[0.2em] group">
+          <span class="hidden md:block group-hover:text-yellow-500 transition-colors">MENU</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:text-yellow-500 transition-colors"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Side Contextual Tabs -->
+    <nav id="tabs-container" class="absolute left-8 md:left-16 top-1/2 -translate-y-1/2 flex flex-col gap-6 pointer-events-auto z-50 mix-blend-difference">
+      <!-- Tabs injected via JS -->
+    </nav>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-[10vh] left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+      <span class="text-[10px] tracking-[0.4em] uppercase font-light">Scroll to explore</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-bounce"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Scroll-Triggered Content Overlay -->
+  <div id="sections-container" class="fixed inset-0 z-40 pointer-events-none flex items-center justify-center">
+    <!-- Sections injected via JS -->
+  </div>
+
+  <!-- Loading Screen Overlay -->
+  <div id="loading-screen" class="fixed inset-0 z-[100] bg-black flex items-center justify-center transition-opacity duration-1000 opacity-100">
+    <div class="flex flex-col items-center gap-6">
+      <div class="w-16 h-16 border-t-2 border-l-2 border-yellow-600 rounded-full animate-spin"></div>
+      <span class="font-serif tracking-[0.4em] text-yellow-600/80 text-sm animate-pulse">PREPARING SCENE</span>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: 'intro', tab: '01. GENESIS', title: 'ECLIPSE STUDIOS', subtitle: 'Where light bleeds into the void.', start: 0, end: 0.2 },
+      { id: 'action', tab: '02. MOMENTUM', title: 'THE CATALYST', subtitle: 'Velocity. Rhythm. Adrenaline. Redefining the spectacle.', start: 0.2, end: 0.4 },
+      { id: 'music', tab: '03. RESONANCE', title: 'THE ECHO', subtitle: 'Voices amplified. Stories immortalized in gold.', start: 0.4, end: 0.6 },
+      { id: 'depth', tab: '04. ABYSS', title: 'THE DESCENT', subtitle: 'Plunging into the unseen depths of human emotion.', start: 0.6, end: 0.8 },
+      { id: 'outro', tab: '05. AWAKENING', title: 'YOUR VISION', subtitle: 'Unchained and brought to life. Enter the frame.', start: 0.8, end: 1.0 },
+    ];
+
+    const video = document.getElementById('bg-video');
+    const loadingScreen = document.getElementById('loading-screen');
+    const tabsContainer = document.getElementById('tabs-container');
+    const sectionsContainer = document.getElementById('sections-container');
+    const muteBtn = document.getElementById('mute-btn');
+    const iconMuted = document.getElementById('icon-muted');
+    const iconUnmuted = document.getElementById('icon-unmuted');
+
+    let progress = 0;
+    let targetTime = 0;
+    let isVideoLoaded = false;
+    let isMuted = true;
+
+    // Initialize UI Elements
+    function initUI() {
+      SECTIONS.forEach((section, idx) => {
+        // Build Tabs
+        const tabBtn = document.createElement('button');
+        tabBtn.className = 'relative flex items-center group text-left';
+        tabBtn.onclick = () => scrollToSection(idx);
+        tabBtn.innerHTML = `
+          <div id="tab-ind-${idx}" class="w-1 h-8 mr-4 transition-all duration-500 bg-gray-700 scale-y-50 group-hover:bg-gray-400 group-hover:scale-y-75"></div>
+          <span id="tab-txt-${idx}" class="text-xs tracking-[0.3em] font-light transition-all duration-500 absolute left-6 w-32 text-gray-500 opacity-0 -translate-x-4 group-hover:opacity-50 group-hover:translate-x-0">
+            ${section.tab}
+          </span>
+        `;
+        tabsContainer.appendChild(tabBtn);
+
+        // Build Sections
+        const secDiv = document.createElement('div');
+        secDiv.id = `sec-${idx}`;
+        secDiv.className = 'absolute text-center flex flex-col items-center justify-center w-full px-4 md:px-32 transition-all duration-75 ease-linear will-change-transform opacity-0 invisible';
+        
+        let buttonHtml = idx === SECTIONS.length - 1 
+          ? `<button class="mt-12 px-8 py-4 border border-yellow-600 text-yellow-500 text-xs tracking-[0.3em] hover:bg-yellow-600 hover:text-black transition-all duration-300 pointer-events-auto shadow-[0_0_20px_rgba(202,138,4,0.1)] hover:shadow-[0_0_30px_rgba(202,138,4,0.4)]">INITIALIZE PROJECT</button>` 
+          : '';
+
+        secDiv.innerHTML = `
+          <h2 class="text-4xl md:text-7xl lg:text-8xl font-serif uppercase tracking-[0.2em] md:tracking-[0.4em] text-transparent bg-clip-text bg-gradient-to-br from-yellow-300 via-yellow-600 to-yellow-800 mb-6 drop-shadow-[0_0_15px_rgba(202,138,4,0.3)] font-bold">
+            ${section.title}
+          </h2>
+          <p class="text-sm md:text-xl font-light tracking-[0.3em] text-gray-300 uppercase max-w-3xl leading-relaxed drop-shadow-md mix-blend-screen">
+            ${section.subtitle}
+          </p>
+          ${buttonHtml}
+        `;
+        sectionsContainer.appendChild(secDiv);
+      });
+    }
+
+    // Scroll handling & UI Updates
+    function updateUI() {
+      let activeIndex = SECTIONS.findIndex(s => progress >= s.start && progress <= s.end);
+      if (activeIndex === -1) activeIndex = 0;
+
+      SECTIONS.forEach((section, idx) => {
+        // Update Tab Classes
+        const tabInd = document.getElementById(`tab-ind-${idx}`);
+        const tabTxt = document.getElementById(`tab-txt-${idx}`);
+        
+        if (activeIndex === idx) {
+          tabInd.className = 'w-1 h-8 mr-4 transition-all duration-500 bg-yellow-500 scale-y-100';
+          tabTxt.className = 'text-xs tracking-[0.3em] font-light transition-all duration-500 absolute left-6 w-32 text-white opacity-100 translate-x-0';
+        } else {
+          tabInd.className = 'w-1 h-8 mr-4 transition-all duration-500 bg-gray-700 scale-y-50 group-hover:bg-gray-400 group-hover:scale-y-75';
+          tabTxt.className = 'text-xs tracking-[0.3em] font-light transition-all duration-500 absolute left-6 w-32 text-gray-500 opacity-0 -translate-x-4 group-hover:opacity-50 group-hover:translate-x-0';
+        }
+
+        // Update Section Visibility & Animation
+        const secEl = document.getElementById(`sec-${idx}`);
+        let opacity = 0;
+        let blur = 10;
+        let yOffset = 40;
+        let scale = 0.95;
+
+        if (progress >= section.start && progress <= section.end) {
+          const range = section.end - section.start;
+          const localP = (progress - section.start) / range; 
+
+          if (localP < 0.2) {
+            // Fade In
+            const ratio = localP / 0.2;
+            opacity = ratio;
+            blur = 10 - (ratio * 10);
+            yOffset = 40 - (ratio * 40);
+            scale = 0.95 + (ratio * 0.05);
+          } else if (localP > 0.8) {
+            // Fade Out
+            const ratio = (1 - localP) / 0.2;
+            opacity = ratio;
+            blur = 10 - (ratio * 10);
+            yOffset = -40 + (ratio * 40);
+            scale = 0.95 + (ratio * 0.05);
+          } else {
+            // Fully Visible
+            opacity = 1; blur = 0; yOffset = 0; scale = 1;
+          }
+        }
+
+        secEl.style.opacity = opacity;
+        secEl.style.transform = `translateY(${yOffset}px) scale(${scale})`;
+        secEl.style.filter = `blur(${blur}px)`;
+        secEl.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+      });
+    }
+
+    function handleScroll() {
+      const scrollY = window.scrollY;
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+
+      if (video.duration) {
+        targetTime = progress * video.duration;
+      }
+      updateUI();
+    }
+
+    // Video Lerp Loop
+    function updateVideoTime() {
+      if (video.readyState >= 1 && video.duration) {
+        const current = video.currentTime;
+        const diff = targetTime - current;
+
+        // Linear Interpolation for smooth scrubbing
+        if (Math.abs(diff) > 0.01) {
+          video.currentTime = current + diff * 0.15;
+        }
+      }
+      requestAnimationFrame(updateVideoTime);
+    }
+
+    // Interactions
+    function scrollToSection(index) {
+      const targetProgress = index * 0.2 + 0.1; // Middle of section
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: targetProgress * maxScroll, behavior: 'smooth' });
+    }
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      video.muted = isMuted;
+      if (isMuted) {
+        iconMuted.classList.remove('hidden');
+        iconMuted.classList.add('block');
+        iconUnmuted.classList.remove('block');
+        iconUnmuted.classList.add('hidden');
+      } else {
+        iconMuted.classList.remove('block');
+        iconMuted.classList.add('hidden');
+        iconUnmuted.classList.remove('hidden');
+        iconUnmuted.classList.add('block');
+      }
+    });
+
+    const handleVideoLoaded = () => {
+      if (!isVideoLoaded) {
+        isVideoLoaded = true;
+        video.classList.remove('opacity-0');
+        video.classList.add('opacity-100');
+        loadingScreen.style.opacity = '0';
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 1000);
+      }
+    };
+
+    // Event Listeners
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    // Listen for loadeddata instead of just canplaythrough so it starts faster
+    video.addEventListener('loadeddata', handleVideoLoaded);
+    video.addEventListener('loadedmetadata', handleVideoLoaded);
+    video.addEventListener('canplaythrough', handleVideoLoaded);
+    
+    // In case video is cached and events fire before listeners attach
+    // readyState 1 means HAVE_METADATA, which is enough to start the scroll loop duration
+    if (video.readyState >= 1) {
+      handleVideoLoaded();
+    }
+
+    // FAILSAFE: Hide the loading screen after 2.5 seconds no matter what
+    setTimeout(handleVideoLoaded, 2500);
+
+    // Initialization
+    initUI();
+    updateUI();
+    requestAnimationFrame(updateVideoTime);
+
+  </script>
+</body>
+</html>
